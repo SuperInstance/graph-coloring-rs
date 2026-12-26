@@ -29,47 +29,42 @@ pub fn backtrack_coloring(graph: &Graph, max_colors: usize) -> Option<Coloring> 
 
     let n = graph.vertex_count();
     let mut colors = vec![0usize; n];
-
-    if solve(graph, &mut colors, 0, max_colors) {
-        Some(Coloring::new(colors))
-    } else {
-        None
-    }
-}
-
-/// Recursive backtracking solver.
-fn solve(graph: &Graph, colors: &mut [usize], vertex: usize, max_colors: usize) -> bool {
-    if vertex >= graph.vertex_count() {
-        return true;
-    }
-
-    for color in 0..max_colors {
-        if is_safe(graph, colors, vertex, color) {
-            colors[vertex] = color;
-            if solve(graph, colors, vertex + 1, max_colors) {
-                return true;
+    // used[v]: colors in use on vertices before v. next[v]: next color to try.
+    let mut used = vec![0usize; n + 1];
+    let mut next = vec![0usize; n];
+    let mut v = 0;
+    while v < n {
+        // Colors are interchangeable, so at most one unused color is tried.
+        let limit = max_colors.min(used[v] + 1);
+        match (next[v]..limit).find(|&c| is_safe(graph, &colors, v, c)) {
+            Some(color) => {
+                colors[v] = color;
+                next[v] = color + 1;
+                used[v + 1] = used[v].max(color + 1);
+                v += 1;
             }
-            colors[vertex] = 0; // Backtrack
+            None => {
+                next[v] = 0;
+                v = v.checked_sub(1)?;
+            }
         }
     }
-
-    false
+    Some(Coloring::new(colors))
 }
 
 /// Check if assigning `color` to `vertex` is safe (no conflict with colored neighbors).
 fn is_safe(graph: &Graph, colors: &[usize], vertex: usize, color: usize) -> bool {
-    for &neighbor in graph.neighbors(vertex) {
-        if neighbor < vertex && colors[neighbor] == color {
-            return false;
-        }
-    }
-    true
+    graph
+        .neighbors(vertex)
+        .iter()
+        .all(|&u| u >= vertex || colors[u] != color)
 }
 
 /// Find the minimum number of colors needed (chromatic number) using backtracking.
 ///
 /// Tries increasing numbers of colors starting from 1.
-/// May be slow for large graphs.
+/// The search takes exponential time in the worst case, so large hard graphs
+/// may not finish in any reasonable time.
 pub fn chromatic_number_backtrack(graph: &Graph) -> usize {
     let n = graph.vertex_count();
     if n == 0 {

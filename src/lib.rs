@@ -28,6 +28,10 @@
 pub mod backtrack;
 pub mod chromatic;
 pub mod dsatur;
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
+
 pub mod graph;
 pub mod greedy;
 pub mod welsh_powell;

@@ -28,13 +28,18 @@ pub fn greedy_coloring(graph: &Graph) -> Coloring {
 ///
 /// # Arguments
 /// * `graph` - The graph to color
-/// * `order` - The order in which to process vertices
+/// * `order` - The order in which to process vertices. Repeats and numbers that
+///   are not vertices are skipped; vertices left out are colored afterwards in
+///   natural order, so every vertex gets a color.
 pub fn greedy_coloring_with_order(graph: &Graph, order: Vec<usize>) -> Coloring {
     let n = graph.vertex_count();
     let mut colors = vec![None; n];
     let mut used = vec![false; n + 1];
 
-    for v in order {
+    for v in order.into_iter().chain(0..n) {
+        if v >= n || colors[v].is_some() {
+            continue;
+        }
         // Mark colors used by already-colored neighbors
         for &u in graph.neighbors(v) {
             if let Some(c) = colors[u] {

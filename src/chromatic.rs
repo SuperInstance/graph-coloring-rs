@@ -63,49 +63,45 @@ pub fn chromatic_lower_bound(graph: &Graph) -> usize {
 /// Uses Brook's theorem: χ(G) ≤ Δ(G) + 1 for all graphs,
 /// and χ(G) ≤ Δ(G) for connected graphs that aren't complete or odd cycles.
 pub fn chromatic_upper_bound(graph: &Graph) -> usize {
-    if graph.vertex_count() == 0 {
-        return 0;
-    }
-
-    let delta = graph.max_degree();
-
-    // For complete graphs: χ = n = Δ + 1
-    if is_complete_graph(graph) {
-        return graph.vertex_count();
-    }
-
-    // For odd cycles: χ = 3, Δ = 2, so Δ + 1 = 3 (no improvement)
-    if is_odd_cycle(graph) {
-        return 3;
-    }
-
-    // Brooks' theorem: χ(G) ≤ Δ(G) for non-complete, non-odd-cycle connected graphs
-    delta.max(1)
-}
-
-/// Check if the graph is a complete graph.
-fn is_complete_graph(graph: &Graph) -> bool {
-    let n = graph.vertex_count();
-    if n <= 1 {
-        return true;
-    }
-    graph.edge_count() == n * (n - 1) / 2
-}
-
-/// Check if the graph is an odd cycle.
-fn is_odd_cycle(graph: &Graph) -> bool {
-    let n = graph.vertex_count();
-    if n < 3 || n.is_multiple_of(2) {
-        return false;
-    }
-    // Check every vertex has degree 2
-    for v in 0..n {
-        if graph.degree(v) != 2 {
-            return false;
+    // Brooks' theorem holds for each connected component on its own.
+    let mut seen = vec![false; graph.vertex_count()];
+    let mut bound = 0;
+    for start in graph.vertices() {
+        if seen[start] {
+            continue;
         }
+        seen[start] = true;
+        let mut component = vec![start];
+        let mut i = 0;
+        while i < component.len() {
+            for &u in graph.neighbors(component[i]) {
+                if !seen[u] {
+                    seen[u] = true;
+                    component.push(u);
+                }
+            }
+            i += 1;
+        }
+        bound = bound.max(component_bound(graph, &component));
     }
-    // It's a 2-regular graph on odd number of vertices = odd cycle
-    true
+    bound
+}
+
+/// Brooks' bound for one connected component.
+fn component_bound(graph: &Graph, component: &[usize]) -> usize {
+    let size = component.len();
+    let delta = component
+        .iter()
+        .map(|&v| graph.degree(v))
+        .max()
+        .unwrap_or(0);
+    let complete = component.iter().all(|&v| graph.degree(v) == size - 1);
+    let odd_cycle = size % 2 == 1 && component.iter().all(|&v| graph.degree(v) == 2);
+    if complete || odd_cycle {
+        delta + 1
+    } else {
+        delta
+    }
 }
 
 #[cfg(test)]
