@@ -25,9 +25,13 @@
 //! assert_eq!(chi, 4);
 //! ```
 
+pub mod backtrack;
+pub mod chromatic;
+pub mod dsatur;
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct ReadmeDoctests;
+
 pub mod graph;
 pub mod greedy;
-pub mod backtrack;
-pub mod dsatur;
 pub mod welsh_powell;
-pub mod chromatic;

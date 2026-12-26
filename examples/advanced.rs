@@ -4,9 +4,9 @@
 //! 1. Radio frequency assignment (avoiding interference)
 //! 2. Exam scheduling (no student has two exams at the same time)
 
-use graph_coloring_rs::graph::Graph;
-use graph_coloring_rs::dsatur::dsatur_coloring;
 use graph_coloring_rs::chromatic::chromatic_number_exact;
+use graph_coloring_rs::dsatur::dsatur_coloring;
+use graph_coloring_rs::graph::Graph;
 
 fn main() {
     // === Frequency Assignment ===
@@ -31,11 +31,18 @@ fn main() {
     let min_freqs = chromatic_number_exact(&towers);
 
     println!("Tower interference graph: 7 towers, 10 interference pairs");
-    println!("Minimum frequencies needed: {} (exact: {})", 
-        freq_assignment.num_colors(), min_freqs);
+    println!(
+        "Minimum frequencies needed: {} (exact: {})",
+        freq_assignment.num_colors(),
+        min_freqs
+    );
     println!();
     for tower in 0..7 {
-        println!("  Tower {} → Frequency band {}", tower, freq_assignment.color_of(tower));
+        println!(
+            "  Tower {} → Frequency band {}",
+            tower,
+            freq_assignment.color_of(tower)
+        );
     }
     println!();
 
@@ -49,14 +56,14 @@ fn main() {
     // 12 exams, 8 students. Build conflict graph from student enrollments.
     // Student enrollments: which exams each student takes
     let students = [
-        vec![0, 1, 3],     // Student A: Math, Physics, Chemistry
-        vec![0, 2, 4],     // Student B: Math, English, History
-        vec![1, 2, 5],     // Student C: Physics, English, Bio
-        vec![3, 4, 6],     // Student D: Chemistry, History, CS
-        vec![5, 6, 7],     // Student E: Bio, CS, Art
-        vec![0, 7, 8],     // Student F: Math, Art, Music
-        vec![1, 8, 9],     // Student G: Physics, Music, Econ
-        vec![9, 10, 11],   // Student H: Econ, Phil, Lit
+        vec![0, 1, 3],   // Student A: Math, Physics, Chemistry
+        vec![0, 2, 4],   // Student B: Math, English, History
+        vec![1, 2, 5],   // Student C: Physics, English, Bio
+        vec![3, 4, 6],   // Student D: Chemistry, History, CS
+        vec![5, 6, 7],   // Student E: Bio, CS, Art
+        vec![0, 7, 8],   // Student F: Math, Art, Music
+        vec![1, 8, 9],   // Student G: Physics, Music, Econ
+        vec![9, 10, 11], // Student H: Econ, Phil, Lit
     ];
 
     let mut exams = Graph::new(12);
@@ -70,8 +77,20 @@ fn main() {
     }
 
     let schedule = dsatur_coloring(&exams);
-    let exam_names = ["Math", "Physics", "English", "Chemistry", "History",
-                      "Bio", "CS", "Art", "Music", "Econ", "Philosophy", "Literature"];
+    let exam_names = [
+        "Math",
+        "Physics",
+        "English",
+        "Chemistry",
+        "History",
+        "Bio",
+        "CS",
+        "Art",
+        "Music",
+        "Econ",
+        "Philosophy",
+        "Literature",
+    ];
 
     println!("Exam conflict graph: 12 exams, {} students", students.len());
     println!("Minimum exam periods needed: {}\n", schedule.num_colors());

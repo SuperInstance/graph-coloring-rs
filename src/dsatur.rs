@@ -78,12 +78,7 @@ fn saturation_degree(graph: &Graph, colors: &[usize], colored: &[bool], v: usize
 }
 
 /// Find the smallest available color for vertex `v`.
-fn smallest_available_color(
-    graph: &Graph,
-    colors: &[usize],
-    colored: &[bool],
-    v: usize,
-) -> usize {
+fn smallest_available_color(graph: &Graph, colors: &[usize], colored: &[bool], v: usize) -> usize {
     let n = graph.vertex_count();
     let mut used = vec![false; n];
 

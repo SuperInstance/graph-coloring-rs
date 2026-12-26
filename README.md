@@ -2,7 +2,7 @@
 
 **Graph coloring algorithms in pure Rust.**
 
-Greedy, backtracking, DSATUR, Welsh-Powell, and exact chromatic number — all in ~1000 lines with 55 tests. Graph coloring assigns colors to vertices so no two adjacent vertices share a color. It's NP-hard in general, but the right heuristic makes all the difference.
+Greedy, backtracking, DSATUR, Welsh-Powell, and exact chromatic number — all in ~1000 lines with tests checked against brute force. Graph coloring assigns colors to vertices so no two adjacent vertices share a color. It's NP-hard in general, but the right heuristic makes all the difference.
 
 ## The Key Insight
 
@@ -10,7 +10,7 @@ Graph coloring is fundamentally about **conflict resolution**. Two connected ver
 
 The algorithms in this crate represent a spectrum from fast-but-approximate to slow-but-exact:
 
-```
+```text
 Fast ←————————————————————————————————→ Exact
 
 Greedy → Welsh-Powell → DSATUR → Backtracking → Exact χ(G)
@@ -22,7 +22,7 @@ Greedy → Welsh-Powell → DSATUR → Backtracking → Exact χ(G)
 - **Welsh-Powell**: Orders vertices by degree (descending) before greedy — often much better
 - **DSATUR**: Picks the most "saturated" vertex next (one with most distinct neighbor colors) — best heuristic for most graphs
 - **Backtracking**: Finds exact chromatic number — only practical for V < 20
-- **Exact**: Wraps backtracking with bounds pruning
+- **Exact**: The same backtracking search under another name
 
 ## Quick Start
 
@@ -106,7 +106,7 @@ fn main() {
 
 In compiler design, graph coloring allocates CPU registers to variables. Each variable is a vertex, edges connect variables that are "live" simultaneously.
 
-```rust
+```text
 use graph_coloring_rs::graph::Graph;
 use graph_coloring_rs::greedy::greedy_coloring;
 
@@ -135,10 +135,10 @@ fn main() {
 Colors vertices in order 0, 1, 2, ..., assigning the smallest available color. **O(V + E)**. Simple but order-dependent — the same graph can need very different numbers of colors depending on vertex order.
 
 ### Welsh-Powell
-Sorts vertices by degree (descending) before greedy coloring. **O(V·E)**. The intuition: high-degree vertices are hardest to color, so color them first when you have the most flexibility.
+Sorts vertices by degree (descending) before greedy coloring. **O(V log V + E)**. The intuition: high-degree vertices are hardest to color, so color them first when you have the most flexibility.
 
 ### DSATUR (Degree of Saturation)
-At each step, picks the vertex with the most distinct neighbor colors ("saturation degree"). **O(V²)**. Ties broken by degree. This is the best general-purpose heuristic — it's optimal for bipartite graphs and cycle graphs.
+At each step, picks the vertex with the most distinct neighbor colors ("saturation degree"). **O(V·(V + E))**. Ties broken by degree. This is the best general-purpose heuristic — it's optimal for bipartite graphs and cycle graphs.
 
 ### Backtracking
 Tries all possible colorings with k colors, incrementing k until a valid coloring is found. **O(V!)** worst case. Only practical for small graphs (V ≤ 20), but gives the **exact** chromatic number.
@@ -149,7 +149,7 @@ Tries all possible colorings with k colors, incrementing k until a valid colorin
 
 ## Architecture
 
-```
+```text
 graph-coloring-rs
 ├── src/
 │   ├── lib.rs          # Crate root with module declarations
@@ -161,7 +161,7 @@ graph-coloring-rs
 │   └── chromatic.rs    # Exact χ(G), lower/upper bounds
 ├── examples/
 │   └── basic.rs
-├── tests/              # 55 tests across all modules
+├── tests/              # checks against brute force
 └── Cargo.toml          # Zero external dependencies
 ```
 
@@ -169,20 +169,20 @@ graph-coloring-rs
 
 ### `Graph` — Undirected adjacency list
 
-```rust
+```text
 let mut g = Graph::new(n);              // n vertices, no edges
 let g = Graph::complete(n);             // K_n
 let g = Graph::cycle(n);               // C_n
 let g = Graph::path(n);                // P_n
 let g = Graph::complete_bipartite(m, n); // K_{m,n}
-g.add_edge(u, v);                      // undirected edge
+g.add_edge(u, v);                      // undirected edge; false if refused
 g.neighbors(v)                          // &[usize]
 g.are_adjacent(u, v)                    // bool
 ```
 
 ### `Coloring` — Color assignment result
 
-```rust
+```text
 let c: Coloring = greedy_coloring(&g);
 c.is_valid(&g)           // bool — checks all edges
 c.num_colors()            // count of distinct colors used
@@ -191,7 +191,7 @@ c.color_of(v)             // color assigned to vertex v
 
 ### Algorithms
 
-```rust
+```text
 greedy::greedy_coloring(&g)                     // → Coloring
 greedy::greedy_coloring_with_order(&g, order)   // → Coloring
 welsh_powell::welsh_powell_coloring(&g)          // → Coloring
@@ -203,7 +203,7 @@ chromatic::chromatic_upper_bound(&g)             // → usize
 
 ## When to Use What
 
-```
+```text
 Need a valid coloring fast?
 └── Greedy (always works, might use extra colors)
 
@@ -232,17 +232,6 @@ In SuperInstance, `graph-coloring-rs` solves:
 - **Register allocation**: Compiler backend optimization
 - **Frequency assignment**: Avoiding interference between fleet radios
 - **Task partitioning**: Distributing work across minimal worker pools
-
-## Comparison with Alternatives
-
-| Feature | graph-coloring-rs | petgraph |
-|---------|------------------|----------|
-| Zero deps | ✅ | ❌ |
-| DSATUR | ✅ | ❌ |
-| Welsh-Powell | ✅ | ❌ |
-| Exact χ(G) | ✅ | ❌ |
-| Chromatic bounds | ✅ | ❌ |
-| Graph coloring at all | ✅ | ❌ (no coloring) |
 
 ## License
 
