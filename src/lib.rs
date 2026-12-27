@@ -25,6 +25,7 @@
 //! assert_eq!(chi, 4);
 //! ```
 
+#![forbid(unsafe_code)]
 pub mod backtrack;
 pub mod chromatic;
 pub mod dsatur;
